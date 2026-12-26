@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The waiting room</title>
+<meta name="claude:search" content="A short interactive waiting room. You take a number and wait to be called, in a butter-yellow illustrated room with a phone, a door, a plant and a bowl of sweets. It lasts about a minute and a half and ends with a report. Interactive story, art game, people-watching toy.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Jost:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--wall:#f2cb62;--wine:#6d1f35;--ink:#2d0f18;--cream:#fff6e2;--blue:#2447c4;--red:#d8372a}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--cream);font:17px/1.45 Jost,Futura,"Century Gothic",Verdana,sans-serif;overflow-x:clip}
+button{font:500 16px/1.2 Jost,Futura,Verdana,sans-serif;min-height:46px;padding:9px 18px;border-radius:4px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+button:hover{background:#2d0f1814}button.go{background:var(--blue);border-color:var(--blue);color:#fff}button.go:hover{background:#1a37a0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}[hidden]{display:none!important}
+#app{height:100%;min-height:480px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+#room{flex:1;min-height:0;position:relative;overflow:hidden;background:var(--wall)}
+#s{position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#s [data-t]{cursor:pointer;outline:none}#s .h{fill:transparent}
+#s [data-t]:focus-visible .h{stroke:var(--blue);stroke-width:5}
+#s text{font-family:Jost,Futura,"Century Gothic",Verdana,sans-serif;font-weight:700}
+#dim{position:absolute;inset:0;background:var(--ink);opacity:0;pointer-events:none;transition:opacity 1.2s}
+#dim.flick{animation:fl 1.1s steps(1)}@keyframes fl{0%,30%,55%{opacity:.5}12%,42%,75%,100%{opacity:0}}
+#pic{transition:transform .5s cubic-bezier(.4,1.6,.6,1)}
+.ring{animation:rg .12s linear infinite alternate}@keyframes rg{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+#bar{display:flex;align-items:center;gap:16px;min-height:88px;padding:10px 16px;background:var(--ink)}
+#tk{flex:none;background:var(--cream);color:var(--ink);text-align:center;padding:5px 14px 7px;font-size:14px;line-height:1.1;border-radius:3px;transform:rotate(-3deg)}
+#tk b{display:block;font-size:34px;line-height:1}
+#cap{margin:0;max-width:62ch;min-height:2.9em;display:flex;align-items:center}
+#end{position:absolute;inset:0;overflow-y:auto;background:#2d0f18cc;padding:clamp(14px,4vh,48px) 14px 40px}
+#file{position:relative;max-width:680px;margin:26px auto 0;background:#fffaf0;color:var(--ink);padding:clamp(20px,5vw,44px);font:16px/1.5 "Courier Prime","Courier New",monospace;box-shadow:0 0 0 10px #d9a85a,0 24px 50px #0007;animation:up .9s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(100vh) rotate(5deg)}}
+#file::before{content:"Visitor 43";position:absolute;left:14px;top:-44px;background:#d9a85a;padding:7px 20px 12px;border-radius:8px 8px 0 0;font-weight:700}
+#file h1{font:700 clamp(34px,8.5vw,56px)/1 Jost,Futura,Verdana,sans-serif;color:var(--red);margin:2px 0 14px;outline:none}
+#file p{margin:0 0 12px}#file h2{font:700 21px/1.2 Jost,Futura,Verdana,sans-serif;margin:26px 0 8px}
+#log{list-style:none;margin:0;padding:0}#log li{display:grid;grid-template-columns:3.1em minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid #2d0f1833}#log b{color:var(--blue)}
+#ax div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;font-size:15px;line-height:1.2}
+#ax div>:last-child{text-align:right}#ax i{position:relative;height:4px;background:var(--ink)}#ax i::after{content:"";position:absolute;left:var(--x);top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}#file small{display:block;font-size:14px;margin-top:16px}
+@media(max-width:600px){body{font-size:16px}#bar{min-height:92px;gap:12px;padding:8px 14px}#tk b{font-size:28px}#ax div{font-size:14px;gap:8px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app">
+<main id="room"><svg id="s" role="group" aria-label="A waiting room"></svg><div id="dim"></div></main>
+<footer id="bar"><div id="tk">Your number<b>43</b></div><p id="cap" aria-live="polite">Please take a seat. You’ll be called shortly.</p></footer>
+<section id="end" hidden><article id="file"><p>Thank you for waiting. We’ve been watching. You are:</p><h1 id="ty" tabindex="-1"></h1><p id="td"></p><h2>What we wrote down</h2><ul id="log"></ul><h2>In general, you seem to</h2><div id="ax"></div><p id="miss" style="margin-top:20px"></p><div class="row"><button class="go" id="copy">Copy my result</button><button id="again">Wait again</button></div><p id="out" hidden style="margin-top:14px;user-select:all"></p><small>This is for fun, not a diagnosis. The watching happened only in your browser. Nothing was saved or sent.</small></article></section>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),C='#fff6e2',I='#2d0f18',W='#6d1f35',W2='#4f1426',B='#2447c4',B2='#1a3496',R='#d8372a',R2='#a5241a',Y2='#dcae3f',O='#d9a85a';
+const END=95,RING=[21,34],SKIP=57,ASK=71;
+const LAND={vb:[0,0,1200,720],floor:520,door:[130,520],button:[268,330],pic:[410,160],phone:[410,345],hatch:[695,365],disp:[695,72],clock:[1010,125],sign:[1010,290],plant:[1115,560],can:[1010,585],chairs:[470,662],wallet:[395,682]};
+const PORT={vb:[0,0,600,900],floor:590,door:[104,590],button:[232,400],pic:[96,150],phone:[330,440],hatch:[385,335],disp:[355,50],clock:[530,60],sign:[500,440],plant:[528,772],can:[500,866],chairs:[250,832],wallet:[176,856]};
+let S,last,V,frame=0;
+const fresh=n=>({v:1,t:0,run:n||1,over:false,cap:'',ev:[],n:{},f:{},look:{},hov:0,hovT:0,hovAll:{},crooked:true,slips:0,by:0,sweets:6,ring:false,ans:false,serving:41,door:0,wallet:0,sat:false,wet:0,file:0,after:0,left:0,leftN:0});
+const say=t=>{S.cap=t;$('cap').textContent=t};
+const did=k=>{S.n[k]=(S.n[k]||0)+1;if(S.f[k]===undefined)S.f[k]=S.t;S.ev.push([+S.t.toFixed(1),k]);if(S.t>=ASK)S.after++;return S.n[k]};
+const look=k=>{if(S.look[k]===undefined)S.look[k]=S.t};
+const g=(id,label,p,hit,art)=>`<g data-t="${id}" role="button" tabindex="0" aria-label="${label}" transform="translate(${p})">${art}<rect class="h" x="${hit[0]}" y="${hit[1]}" width="${hit[2]}" height="${hit[3]}" rx="8"/></g>`;
+
+/* ---------- the room ---------- */
+const doorArt=()=>`<rect x="-88" y="-322" width="176" height="322" fill="${W}"/><rect x="-74" y="-308" width="148" height="308" fill="${I}"/>${S.door===2?`<g><rect x="-74" y="-308" width="148" height="220" fill="#f2cb62"/><path d="M-74-88h148V0H-74z" fill="${C}"/><path d="M-74-88h37v29h-37zM0-88h37v29H0zM-37-59H0v29h-37zM37-59h37v29H37zM-74-30h37V0h-37zM0-30h37V0H0z" fill="${W}"/><rect x="-22" y="-190" width="52" height="102" fill="${W}"/><rect x="-17" y="-185" width="42" height="97" fill="${B}"/><rect x="-10" y="-168" width="28" height="13" fill="${C}"/><circle cx="19" cy="-134" r="2.5" fill="${O}"/><path d="M-52-18q-2-62 19-62t19 62z" fill="${R}"/><path d="M-33-80q21 0 19 62h-19z" fill="${R2}"/><circle cx="-33" cy="-94" r="14" fill="#5a3020"/><path d="M-44-18h9V-2h-9zM-31-18h9V-2h-9z" fill="${I}"/></g><path d="M74-308L112-326V16L74 0z" fill="${B2}"/>`:`<rect x="-70" y="-304" width="140" height="304" fill="${B}"/><path d="M44-304h26V0H44z" fill="${B2}"/><path d="M-52-150h92v128h-92z" fill="none" stroke="${B2}" stroke-width="5"/><rect x="-52" y="-272" width="104" height="66" rx="3" fill="${C}"/><text y="-245" font-size="24" text-anchor="middle" fill="${I}">Do not</text><text y="-219" font-size="24" text-anchor="middle" fill="${I}">open</text><g transform="rotate(${S.door===1?28:0} 52 -166)"><circle cx="52" cy="-166" r="9" fill="${O}"/><rect x="24" y="-171" width="30" height="9" rx="4" fill="${O}"/></g>`}`;
+const picArt=()=>`<path d="M0-62L-26-46M0-62L26-46" stroke="${I}" stroke-width="2"/><circle cy="-63" r="4" fill="${I}"/><g id="pic" style="transform:rotate(${S.crooked?-9:0}deg);transform-origin:0 -60px"><rect x="-76" y="-48" width="152" height="108" fill="${I}" opacity=".25" transform="translate(6 7)"/><rect x="-76" y="-48" width="152" height="108" fill="${O}"/><rect x="-64" y="-36" width="128" height="84" fill="#f6a98f"/><circle cx="26" cy="2" r="17" fill="${C}"/><path d="M-64 20q34-22 64-4t64-6v38H-64z" fill="${B}"/><path d="M-64 34q40-14 70 0t58-4v18H-64z" fill="${B2}"/><path d="M-34 10v22h-24zM-30 4v28h26z" fill="${C}"/><path d="M-60 34h62l-10 10h-42z" fill="${R}"/></g>`;
+const phoneArt=()=>`<g ${S.ring?'class="ring"':''}><rect x="-34" y="-52" width="68" height="104" rx="10" fill="${R}"/><path d="M14-52h10q10 0 10 10v84q0 10-10 10H14z" fill="${R2}"/><circle cy="12" r="24" fill="${C}"/><circle cy="12" r="9" fill="${R}"/>${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${Math.cos(i*.7+.4)*17}" cy="${12+Math.sin(i*.7+.4)*17}" r="3" fill="${I}"/>`).join('')}<path d="M-46-40q0-26 20-26h52q20 0 20 26l-20 4-4-12h-44l-4 12z" fill="${I}"/></g><path d="M-26 52q-16 30 4 40t20-14" fill="none" stroke="${I}" stroke-width="4"/>${S.ring?`<path d="M-58-58l-16-14M-64-34l-20-4M58-58l16-14M64-34l20-4" stroke="${R}" stroke-width="6" stroke-linecap="round"/>`:''}`;
+const hatchArt=`<rect x="-172" y="-190" width="344" height="196" fill="${W}"/><rect x="-158" y="-176" width="316" height="176" fill="#cfa9a0"/>${[0,1,2,3,4,5,6,7].map(i=>`<path d="M-158 ${-154+i*22}h316" stroke="#a87c78" stroke-width="3"/>`).join('')}<rect x="-84" y="-140" width="168" height="58" fill="${C}"/><text y="-115" font-size="21" fill="${I}" text-anchor="middle">Back in</text><text y="-92" font-size="21" fill="${I}" text-anchor="middle">five minutes</text><rect x="-186" y="0" width="372" height="18" fill="${W2}"/><path d="M-160 18h20v26zM160 18h-20v26z" fill="${W2}"/>`;
+const bellArt=`<path d="M-30-4q0-34 30-34T30-4z" fill="${O}"/><path d="M6-37Q30-32 30-4H12q4-20-6-33z" fill="#a87630"/><rect x="-36" y="-7" width="72" height="8" rx="3" fill="${I}"/><rect x="-5" y="-46" width="10" height="9" rx="3" fill="${I}"/>`;
+const fileArt=()=>S.file===2?`<path d="M-62 0l8-46h54l4 6h54l4 40z" fill="${O}"/><path d="M-48-3l5-36h44v36zM4-3v-36h46l4 36z" fill="#fffaf0"/><path d="M-36-30h28M-37-22h28M-38-14h20M12-30h30M12-22h32" stroke="${I}" stroke-width="2.5"/>`:`<path d="M-54 0l7-46h34l6 8h58l7 38z" fill="${O}"/><path d="M-54 0l5-32h104l3 32z" fill="#efc47c"/><text x="1" y="-9" font-size="22" fill="${I}" text-anchor="middle">43</text>`;
+const sweetsArt=()=>`<g transform="translate(34 0)"><path d="M-8-62h76v48H-8z" fill="${C}"/><text x="31" y="-43" font-size="18" fill="${I}" text-anchor="middle">Please</text><text x="31" y="-22" font-size="18" fill="${I}" text-anchor="middle">take one</text></g>${[[-26,-28,R],[-10,-31,B],[5,-28,R],[-18,-40,'#f6a98f'],[-3,-42,B],[-11,-51,R]].slice(0,S.sweets).map(a=>`<g transform="translate(${a[0]-8} ${a[1]})"><path d="M-14-6l8 6-8 6zM14-6l-8 6 8 6z" fill="${a[2]}" opacity=".7"/><circle r="8" fill="${a[2]}"/></g>`).join('')}<path d="M-54-28h72q-2 28-22 28h-28q-20 0-22-28z" fill="${C}"/><path d="M4-28h14q-2 28-22 28h-12q18-6 20-28z" fill="#d9c4a0"/>`;
+const plantArt=()=>{const d=!S.wet,l=(a,c,s=1)=>`<path transform="rotate(${a}) scale(${s})" d="M0 0Q-26-60 0-128Q26-60 0 0z" fill="${c}"/>`;return `<ellipse cy="4" rx="62" ry="9" fill="${I}" opacity=".3"/><g transform="translate(0 -84)">${d?l(-112,'#8d8a45')+l(108,'#7c7a3b')+l(-78,'#a09a4c',.9)+l(74,'#8d8a45',.95)+l(-22,'#a09a4c',.6):l(-52,'#2f7d4c')+l(50,'#246540')+l(-26,'#3b9a5e',1.1)+l(25,'#2f7d4c',1.15)+l(0,'#4db274',1.25)}</g><path d="M-42-88h84L32 2h-64z" fill="${R}"/><path d="M14-88h28L32 2H10z" fill="${R2}"/><rect x="-48" y="-98" width="96" height="18" fill="${R}"/>${S.wet>2?`<path d="M-90 10q30-14 80-6t100 4q-10 16-90 14t-90-12z" fill="#6f8fe0"/>`:''}`};
+const canArt=`<ellipse cy="3" rx="42" ry="6" fill="${I}" opacity=".3"/><path d="M24-26l34-26 8 6-36 38z" fill="${B2}"/><path d="M-26-46q-38 6-10 36" fill="none" stroke="${B2}" stroke-width="8"/><path d="M-30-50h60v52h-60z" fill="${B}"/><path d="M12-50h18v52H12z" fill="${B2}"/>`;
+const chair=(x,c)=>`<g transform="translate(${x} 0)"><path d="M-38-64l-6 64M38-64l6 64" stroke="${I}" stroke-width="7"/><path d="M-46-150q0-12 12-12h68q12 0 12 12v72h-92z" fill="${c}"/><path d="M26-162h8q12 0 12 12v72H26z" fill="${W2}"/><rect x="-52" y="-84" width="104" height="22" rx="8" fill="${W}"/></g>`;
+const man=`<g transform="translate(-112 0)"><path d="M-30-74h28v66h-22zM4-74h28l-6 66H4z" fill="#3b3350"/><path d="M-36 2q2-14 18-12h10V2zM4 2v-12h12q16 0 18 12z" fill="${I}"/><path d="M-42-72q-4-84 42-84t42 84q-42 12-84 0z" fill="#8a9bd6"/><path d="M8-155q38 4 34 83-14 5-30 5 14-40-4-88z" fill="#6d7fc0"/><path d="M-34-118q-4 34 30 40l6-12q-20-8-20-32zM34-118q4 34-30 40l-4-10q18-8 18-32z" fill="#7a8bcb"/><circle cx="-4" cy="-84" r="9" fill="#c98768"/><circle cx="9" cy="-82" r="9" fill="#b87556"/><g transform="rotate(16 0 -170)"><circle cy="-178" r="28" fill="#c98768"/><path d="M-28-184q4-28 30-26t26 30q-10-14-26-14t-30 10z" fill="#e8e0d8"/><path d="M-17-178q5 5 10 0M5-178q5 5 10 0" stroke="${I}" stroke-width="3" fill="none"/><ellipse cx="0" cy="-163" rx="6" ry="4" fill="#6d3a2a"/><path d="M-13-170q13-7 26 0" stroke="#e8e0d8" stroke-width="5" fill="none"/></g></g>`;
+const walletArt=`<rect x="-24" y="-14" width="48" height="28" rx="4" fill="#7b4526"/><path d="M4-14h16q4 0 4 4v20q0 4-4 4H4z" fill="#54290f"/><path d="M-18-18h32v6h-32z" fill="#7fae86"/><circle cx="13" r="3" fill="${O}"/>`;
+function draw(){
+ const r=$('room').getBoundingClientRect(),P=r.width/r.height>1.05?LAND:PORT;V=P;const [,,w,h]=P.vb,f=document.activeElement?.getAttribute?.('data-t');
+ $('s').setAttribute('viewBox',P.vb.join(' '));
+ let tiles='';for(let y=0;y<12;y++)for(let x=-14;x<26;x++)if((x+y)%2===0)tiles+=`<path d="M${x*66} ${P.floor+14+y*44}h66v44h-66z"/>`;
+ const sh=P.hatch;
+ $('s').innerHTML=`<rect x="-2000" y="-1500" width="5200" height="${1500+P.floor}" fill="#f2cb62"/><g fill="#eabf50">${Array.from({length:60},(_,i)=>`<path d="M${-900+i*56} -1500h26v${1500+P.floor}h-26z"/>`).join('')}</g><rect x="-2000" y="${P.floor-16}" width="5200" height="30" fill="${W}"/><rect x="-2000" y="${P.floor+14}" width="5200" height="1500" fill="${C}"/><g fill="${W}">${tiles}</g>`+
+ g('door','Door marked do not open',P.door,[-90,-324,180,326],doorArt())+
+ g('button','Button with no label',P.button,[-40,-40,80,80],`<rect x="-26" y="-26" width="52" height="52" rx="6" fill="${C}"/><rect x="-26" y="-26" width="52" height="52" rx="6" fill="none" stroke="${I}" stroke-opacity=".3" stroke-width="2"/><circle r="15" fill="${R2}"/><circle cy="-2" r="14" fill="${R}"/>`)+
+ g('pic','Picture of a boat',P.pic,[-86,-72,172,146],picArt())+
+ g('phone',S.ring?'Telephone, ringing':'Telephone',P.phone,[-60,-76,120,172],phoneArt())+
+ `<g transform="translate(${P.disp})"><rect x="-112" y="-36" width="224" height="72" rx="6" fill="${I}"/><text x="-96" y="-4" font-size="21" fill="${C}">Now</text><text x="-96" y="18" font-size="21" fill="${C}">serving</text><text x="52" y="21" font-size="58" text-anchor="middle" fill="#ff7a5c">${S.serving}</text></g>`+
+ `<g transform="translate(${sh})">${hatchArt}</g>`+
+ g('bell','Desk bell',[sh[0]-132,sh[1]],[-44,-60,88,68],bellArt)+
+ g('file','File marked 43',[sh[0]-20,sh[1]],[-62,-60,122,68],fileArt())+
+ g('sweets','Bowl of sweets, please take one',[sh[0]+100,sh[1]],[-58,-66,150,72],sweetsArt())+
+ g('clock','Clock',P.clock,[-50,-50,100,100],`<circle r="46" fill="${W}"/><circle r="38" fill="${C}"/><path d="M0 0L-19-13M0 0L22-20" stroke="${I}" stroke-width="5" stroke-linecap="round"/><path id="sec" d="M0 8V-30" stroke="${R}" stroke-width="2.5"/><circle r="4" fill="${R}"/>`)+
+ g('sign','Sign: please wait to be called',P.sign,[-84,-52,168,104],`<rect x="-80" y="-48" width="160" height="96" fill="${B}"/><rect x="-73" y="-41" width="146" height="82" fill="none" stroke="${C}" stroke-width="2"/><text y="-6" font-size="24" fill="${C}" text-anchor="middle">Please wait</text><text y="22" font-size="24" fill="${C}" text-anchor="middle">to be called</text>`)+
+ g('plant','Plant',P.plant,[-80,-214,160,226],plantArt())+
+ g('can','Watering can',P.can,[-56,-66,124,78],canArt)+
+ `<g transform="translate(${P.chairs})"><ellipse cy="2" rx="176" ry="10" fill="${I}" opacity=".3"/></g>`+
+ g('chair','Empty chairs',P.chairs,[-54,-166,222,170],chair(-112,R)+chair(0,R)+chair(112,R)+(S.sat?`<g transform="translate(0 -88)"><rect x="-27" y="-22" width="54" height="26" rx="3" fill="${C}"/><text y="-2" font-size="20" fill="${I}" text-anchor="middle">43</text></g>`:''))+
+ g('man','Sleeping man',P.chairs,[-164,-214,104,196],man)+
+ (S.wallet<2?g('wallet','Wallet on the floor',P.wallet,[-38,-24,76,48],walletArt):'');
+ if(f)document.querySelector(`#s [data-t="${f}"]`)?.focus({preventScroll:true});
+}
+
+/* ---------- what happens ---------- */
+const nth=(k,a)=>a[Math.min(k,a.length)-1];
+const T={
+ door(){if(S.door===2)return say('It’s another waiting room. Somebody in there has their back to you, looking at a door.');
+  if(!S.door){look('door');did('handle');S.door=1;say('The handle turns. It isn’t locked.');return draw()}
+  did('door');S.door=2;S.shut=S.t+9;say('It’s another waiting room. Somebody in there has their back to you, looking at a door.');draw()},
+ button(){say(nth(did('button'),['Click. Nothing happens.','Click. Nothing happens again.','Somewhere in the building, something else clicks.','Nothing. Although the light may have changed.','Nothing.','Still nothing.','It’s starting to feel personal.']))},
+ pic(){S.crooked=!S.crooked;if(S.crooked){did('skew');say('Now it’s crooked. You did that.')}else{const n=did('pic');S.by=S.slips<2?S.t+[11,17][S.slips]:0;say(nth(n,['Straight.','Straight. Again.','Straight. It had better stay there.']))}draw()},
+ phone(){if(S.ring){S.ring=false;S.ans=true;did('phone');say('“Hello? Is that the waiting room? Has the man woken up yet? No? Good.” They hang up.');draw()}
+  else{did('dial');say(S.ans?'No tone. They’ve gone.':S.t>RING[1]?'It’s stopped. Whoever it was has given up.':'No tone.')}},
+ bell(){const n=did('bell');if(S.serving===44&&S.f.complain===undefined)did('complain');say(S.serving===44&&S.n.complain===1&&S.ev[S.ev.length-1][1]==='complain'?'Ding. Behind the shutter, somebody whispers “forty-three”, and somebody else laughs.':nth(n,['Ding. Nobody comes.','Ding. Behind the shutter, a chair creaks.','Ding. Somebody sighs.','Ding. Somebody turns a radio up.']))},
+ file(){look('file');if(!S.file){S.file=1;return say('A file with your number on it. Nobody’s looking.')}
+  did('file');S.file=2;say(`“Visitor 43. ${clock(S.t)}. Is reading this file.”`);draw()},
+ sweets(){if(!S.sweets)return say('The bowl is empty. That was you.');const n=did('sweets');S.sweets--;say(nth(n,['You take one. Lemon.','You take another. The sign seems a little firmer now.','Three. Your pockets rustle.','Four. You’re not even hungry.','Five. There’s one left.','You’ve taken all of them.']));draw()},
+ clock(){look('clock');say('The second hand twitches but never gets anywhere.')},
+ sign(){look('sign');say('“Please wait to be called.” You are. You’re doing it now.')},
+ plant(){look('plant');say(S.wet?'It looks much better, thanks to you.':'It’s very thirsty. There’s a watering can right next to it.')},
+ can(){const n=did('can');S.wet=n;say(nth(n,['You water the plant. It sits up at once.','You water it again. It’s had enough, really.','It’s on the floor now.']));draw()},
+ chair(){if(S.sat)return say('You’re sitting down. It’s about as comfortable as it looks.');S.sat=true;did('sit');say('You take a seat, as asked.');draw()},
+ man(){look('man');say(nth(did('man'),['He’s fast asleep.','He mumbles “not yet” and settles again.','He’s going to wake up if you keep doing that.','He opens one eye, looks at you, and closes it.']))},
+ wallet(){look('wallet');if(!S.wallet){S.wallet=1;return say('A wallet. It must have fallen out of the sleeping man’s pocket.')}S.wallet=2;did('wallet');say('You tuck it back into his pocket. Everything’s still in it.');draw()}
+};
+const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function at(a,b,x){return a<x&&b>=x}
+function step(d){const a=S.t,b=S.t+=d;
+ if(at(a,b,RING[0])){S.ring=true;say('The phone is ringing.');draw()}
+ if(at(a,b,RING[1])&&S.ring){S.ring=false;say('The phone stops.');draw()}
+ if(at(a,b,40)){S.serving=42;say('Now serving 42. Nobody gets up.');draw()}
+ if(at(a,b,SKIP)){S.serving=44;$('dim').classList.add('flick');say('Now serving 44.');draw()}
+ if(at(a,b,ASK))say('A loudspeaker crackles. “Visitor 43, please don’t touch anything.”');
+ if(at(a,b,86))say('Behind the shutter, a pen stops moving.');
+ if(S.by&&b>=S.by){S.by=0;if(!S.crooked){S.crooked=true;S.slips++;say('The picture slips.');draw()}}
+ if(S.shut&&b>=S.shut){S.shut=0;S.door=0;say('The door swings shut by itself.');draw()}
+ if(b>=END-3&&a<END-3){say('“Visitor 43? We’re ready for you now.”');$('dim').style.opacity=.55}
+ if(b>=END)finish()}
+
+/* ---------- the report ---------- */
+const sec=n=>{n=Math.max(1,Math.round(n));return n===1?'one second':n+' seconds'},num=n=>['zero','one','two','three','four','five','six','seven','eight','nine','ten'][n]||String(n);
+const acts=()=>S.ev.filter(e=>e[1]!=='sit'&&e[1]!=='complain');
+const kinds=()=>['handle','button','pic','phone','bell','file','sweets','can','man','wallet'].filter(k=>S.n[k]);
+const hes=()=>S.n.door?S.f.door-Math.min(S.f.handle,S.hov?S.hovT:1e9):0;
+function read(){const n=S.n,f=S.f,A=acts(),L=[],add=(w,t,x)=>L.push({w,t,x}),has=k=>n[k]||0;
+ const first=A[0]?.[0];
+ if(first===undefined)add(9,END,'You touched nothing. Not one thing, for a minute and a half. We’d started to worry.');
+ else if(first<5)add(5,first,`You lasted ${sec(first)} before you touched something.`);
+ else if(first>20)add(7,first,`You did nothing at all for ${sec(first)}. That’s either manners or suspicion.`);
+ if(n.door){const h=hes();add(9,f.door,h<4?'You opened the door marked “Do not open”. You didn’t even slow down.':`You opened the door marked “Do not open”, after ${sec(h)} of thinking about it. You weren’t deciding whether to. You were deciding when.`)}
+ else if(n.handle)add(9,f.handle,'You tried the door, found out it wasn’t locked, and left it closed. You only wanted to know that you could.');
+ else if(S.hov>=2)add(8,S.hovT,`You went up to the door ${num(S.hov)} times and never touched it. We noticed.`);
+ else add(2,END-4,'You never went near the door. You read the sign and that was the end of it.');
+ if(has('pic')>1)add(8,f.pic,`You straightened the picture ${has('pic')===2?'twice':num(has('pic'))+' times'}. It kept slipping, and you kept noticing.`);
+ else if(n.pic)add(5,f.pic,S.crooked&&S.slips?'You straightened the picture. When it slipped again, you let it go. That’s called growth.':'You straightened the picture. Nobody had asked you to.');
+ else add(4,END-10,'The picture was crooked the whole time. Either you didn’t notice, or you did and said nothing.');
+ if(n.skew)add(4,f.skew,'You took a straight picture and made it crooked, on purpose.');
+ if(S.ans)add(6,f.phone,f.phone-RING[0]<4?`You answered somebody else’s phone in ${sec(f.phone-RING[0])}.`:`You let the phone ring for ${sec(f.phone-RING[0])} and then answered it, because nobody else was going to.`);
+ else add(6,RING[0],'The phone rang for thirteen seconds. You let it. You were hoping the sleeping man would get it.');
+ if(has('sweets')>1)add(6+has('sweets')/3,f.sweets,`The sign said take one. You took ${has('sweets')===6?'all six':num(has('sweets'))}.`);
+ else if(n.sweets)add(3,f.sweets,'You took one sweet. Exactly one.');
+ if(n.file)add(8,f.file,'You read a file you knew was about you. So did we.');
+ else if(S.file)add(7,S.look.file,'You saw a file with your number on it and decided not to open it. You’d rather not know.');
+ if(n.wallet)add(6,f.wallet,'You put the man’s wallet back in his pocket. He’ll never know, and you didn’t mention it.');
+ else if(S.wallet)add(8,S.look.wallet,'You noticed the wallet on the floor, worked out whose it was, and left it there.');
+ if(has('can')>2)add(6,f.can,'You watered the plant until it was a flood. You mean well.');
+ else if(n.can)add(5,f.can,'You watered a plant that isn’t yours.');
+ else if(S.look.plant!==undefined)add(6,S.look.plant,'You looked at the dying plant, saw the watering can, and moved on.');
+ if(n.complain)add(8,f.complain,'They skipped your number, and you rang the bell about it. Good for you.');
+ else add(5,SKIP,'They called 44 straight after 42. You’re 43. You didn’t say a word.');
+ if(has('button')>=4)add(7,f.button,`You pressed a button that does nothing ${has('button')>10?has('button'):num(has('button'))} times. You were sure the next one would be different.`);
+ if(has('bell')>=4)add(6,f.bell,`You rang the bell ${has('bell')>10?has('bell'):num(has('bell'))} times. They could hear you the first time.`);
+ if(has('man')>=3)add(6,f.man,'You kept poking a sleeping man.');
+ if(first!==undefined)S.after?add(7,ASK,S.after===1?'Asked not to touch anything, you touched one more thing. Just the one.':`Asked not to touch anything, you touched ${S.after>10?S.after:num(S.after)} more things.`):ASK-A[A.length-1][0]<15?add(6,ASK,'Asked not to touch anything, you stopped at once. You’d been having a lovely time, too.'):add(3,ASK,'You were asked not to touch anything. You’d finished touching things a while ago, and you looked quite hurt.');
+ if(!S.sat)add(3.5,END-1,'You were asked to take a seat. There were two free. You stood.');
+ if(S.leftN)add(9,S.leftT||0,`You left the room for ${sec(S.left)} and thought we wouldn’t see. We waited for you.`);
+ return L.sort((a,b)=>b.w-a.w).slice(0,7).sort((a,b)=>a.t-b.t)}
+function type(){const n=S.n,k=x=>n[x]||0,A=acts(),h=hes(),care=['can','wallet','phone'].filter(x=>n[x]).length,bad=(n.door?1:0)+(n.file?1:0)+(k('sweets')>1?1:0),first=A[0]?.[1];
+ const o=[
+ ['The One Who Actually Waited',A.length?0:9,'You were asked to wait, so you waited. The room threw everything it had at you and you sat through it. People either find you very calming or slightly frightening.'],
+ ['The Observer',A.length&&A.length<=3?.86:0,'You looked at everything and touched almost nothing. You had a theory about this room within twenty seconds, and you’d have shared it if anyone had asked.'],
+ ['The Polite Rebel',n.door&&(h>=5||S.hov>=3)?.8+(k('sweets')<=1?.06:0):0,'You break rules, but you give them a fair hearing first. You’ll do the forbidden thing in the end, quietly, and close the door after you.'],
+ ['The Trespasser',n.door&&h<5?.7+bad*.07:0,'A sign that says “no” reads to you as a suggestion with poor manners. You’re not a bad person. You just need to see what’s in there.'],
+ ['The Straightener',k('pic')>=2?.74+.07*k('pic')-(n.skew?.2:0):0,'You can’t relax in a room with one thing out of place. It wasn’t your picture, your wall or your problem, and you fixed it anyway. Then you fixed it again.'],
+ ['The Unpaid Caretaker',care===3?.9-bad*.05:care===2?.68-bad*.06:0,'Nobody put you in charge, but somebody had to answer the phone, water the plant and look after a stranger. You’re the reason places like this don’t fall apart.'],
+ ['The Sweet Thief',k('sweets')>=3?.6+.055*k('sweets'):0,'You read the sign, understood the sign, and did the maths. You’re generous with friends and completely lawless around snacks.'],
+ ['The Manager, Please',(n.complain?.72:0)+(k('bell')>=3?.04*Math.min(6,k('bell')):0),'You’re perfectly pleasant until the queue is unfair. Then you ring the bell. Everybody else in the room is secretly glad you did.'],
+ ['The Button Presser',k('button')>=4?.6+.045*Math.min(8,k('button')):0,'You believe that effort counts, even against a wall. It’ll work eventually. It has to. One more go.'],
+ ['The Sleeper Agent',k('man')>=4?.84:0,'You found the one person in the room who wanted to be left alone, and you made him your project.'],
+ ['The Inspector',kinds().length>=8?.7+.04*(kinds().length-8):0,'You worked through that room like you’d been sent to assess it. Nothing was left unprodded. You’d make an excellent detective and an exhausting house guest.'],
+ ['The Quiet Opportunist',.5,'You didn’t cause trouble, exactly. You waited for the right moment, tried the things that interested you, and left the rest for somebody else.']];
+ const lead={pic:'The Straightener',sweets:'The Sweet Thief',door:'The Trespasser',handle:'The Polite Rebel',can:'The Unpaid Caretaker',wallet:'The Unpaid Caretaker',button:'The Button Presser',bell:'The Manager, Please'}[first];
+ return o.map(x=>[x[0],x[1]&&x[0]===lead?x[1]+.05:x[1],x[2]]).sort((a,b)=>b[1]-a[1])[0]}
+function axes(){const n=S.n,A=acts(),cl=x=>Math.max(.04,Math.min(.96,x)),first=A[0]?.[0]??END,k=x=>n[x]||0;
+ return[['Get restless','Sit it out',cl(first/40+(1-A.length/22)*.6)],['Bend rules','Follow them',cl(1-(n.door?.4:n.handle?.18:0)-(n.file?.2:0)-Math.min(.25,Math.max(0,k('sweets')-1)*.08)-Math.min(.25,S.after*.06))],
+ ['Let things slide','Put things right',cl(.1+Math.min(.45,k('pic')*.2)+(n.wallet?.2:0)+(n.can?.15:0)+(n.complain?.12:0)-(n.skew?.2:0))],['Pick one thing','Try everything',cl(kinds().length/10)],['Mind your business','Get involved',cl(.08+(S.ans?.25:0)+(n.wallet?.2:0)+(n.can?.15:0)+(n.complain?.15:0)+Math.min(.2,k('man')*.06))]]}
+function finish(){if(S.over)return;S.over=true;S.ring=false;show()}
+function show(){const t=type();$('ty').textContent=t[0];$('td').textContent=(S.run>1?'(Second visit. People tend to behave better when they know.) ':'')+t[2];
+ $('log').innerHTML=read().map(l=>`<li><b>${clock(l.t)}</b><span>${l.x}</span></li>`).join('');
+ $('ax').innerHTML=axes().map(a=>`<div><span>${a[0]}</span><i style="--x:${Math.round(a[2]*100)}%"></i><span>${a[1]}</span></div>`).join('');
+ const M={handle:'the door',button:'the button',pic:'the picture',phone:'the phone',bell:'the bell',file:'your file',sweets:'the sweets',can:'the watering can',man:'the sleeping man',wallet:'the wallet'},m=Object.keys(M).filter(k=>!S.n[k]&&!(k==='phone'&&S.n.dial)).map(k=>M[k]);
+ $('miss').textContent=m.length?'Things you left alone: '+m.join(', ').replace(/, ([^,]*)$/,' and $1')+'.':'There was nothing in that room you left alone.';
+ $('dim').style.opacity=.55;$('end').hidden=false;$('out').hidden=true;$('ty').focus({preventScroll:true});$('end').scrollTop=0}
+function brag(){const n=S.n,b=[];if(!acts().length)b.push('touched nothing');if(n.door)b.push('opened the door');else if(n.handle)b.push('tried the door and lost my nerve');if((n.sweets||0)>1)b.push(`took ${num(n.sweets)} sweets`);if(!S.ans)b.push('let the phone ring');else b.push('answered a stranger’s phone');if((n.pic||0)>1)b.push('straightened the picture '+(n.pic===2?'twice':num(n.pic)+' times'));
+ return `The waiting room says I’m ${type()[0]}. I ${b.slice(0,3).join(', ').replace(/, ([^,]*)$/,' and $1')}. Your turn. You’ll be called shortly.`}
+
+/* ---------- input ---------- */
+$('s').addEventListener('click',e=>{const k=e.target.closest('[data-t]')?.dataset.t;if(k&&!S.over)T[k]()});
+$('s').addEventListener('keydown',e=>{const k=e.target.closest('[data-t]')?.dataset.t;if(k&&!S.over&&(e.key==='Enter'||e.key===' ')){e.preventDefault();T[k]()}});
+let hv=null;
+$('s').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const on=!!e.target.closest('[data-t=door]');
+ if(on&&!hv)hv={t:S.t,c:0};else if(!on)hv=null;});
+function hover(){if(hv&&!hv.c&&S.t-hv.t>=.45&&!S.door){hv.c=1;if(!S.hov++)S.hovT=hv.t}}
+let gone=0;
+document.addEventListener('visibilitychange',()=>{if(S.over)return;if(document.hidden)gone=Date.now();else if(gone){const s=(Date.now()-gone)/1000;gone=0;if(s>1.5){S.left+=s;if(!S.leftN++)S.leftT=S.t;say('You’re back. Nobody touched anything.')}}last=performance.now()});
+setInterval(()=>{const n=performance.now();if(!S)return;const d=Math.min(.6,(n-last)/1000);last=n;if(!S.over&&!document.hidden){step(d);hover();frame++;$('sec')?.setAttribute('transform',`rotate(${frame%10<2?52:46})`)}},100);
+$('again').addEventListener('click',()=>{begin(fresh(S.run+1));say('Please take a seat. You know how this works.')});
+$('copy').addEventListener('click',async()=>{const x=brag();try{await navigator.clipboard.writeText(x);$('copy').textContent='Copied'}catch{$('out').textContent=x;$('out').hidden=false;$('copy').textContent='Select the text to copy'}setTimeout(()=>$('copy').textContent='Copy my result',2500)});
+function begin(s){S=s;last=performance.now();$('end').hidden=true;$('dim').style.opacity=0;$('dim').classList.remove('flick');draw();if(S.cap)$('cap').textContent=S.cap;if(S.over)show()}
+const start=d=>begin(d?.v===1?d:fresh());
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
+const ro=new ResizeObserver(()=>S&&draw());ro.observe($('room'));
+}
+</script></body></html>
